@@ -179,10 +179,17 @@ export function useAppState() {
 }
 
 let teacherAudio: HTMLAudioElement | null = null
+let speechRequestId = 0
+
+function stopCurrentSpeech() {
+  teacherAudio?.pause()
+  if (teacherAudio) teacherAudio.currentTime = 0
+  teacherAudio = null
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+}
 
 function speakWithDevice(text: string, settings: SpeechSettings) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false
-  window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   const voices = window.speechSynthesis.getVoices()
   const selected = voices.find((voice) => voice.name === settings.voiceName)
@@ -195,16 +202,23 @@ function speakWithDevice(text: string, settings: SpeechSettings) {
 }
 
 export function speak(text: string, settings: SpeechSettings) {
+  const requestId = ++speechRequestId
+  stopCurrentSpeech()
   if (!settings.enabled || typeof window === 'undefined') return false
   if (settings.source === 'teacher' && typeof Audio !== 'undefined') {
     const audioPath = teacherAudioMap[text]
     if (audioPath) {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-      teacherAudio?.pause()
       try {
-        teacherAudio = new Audio(audioPath)
-        teacherAudio.playbackRate = settings.rate
-        void teacherAudio.play().catch(() => speakWithDevice(text, settings))
+        const audio = new Audio(audioPath)
+        teacherAudio = audio
+        audio.playbackRate = settings.rate
+        const fallback = () => {
+          if (requestId !== speechRequestId || teacherAudio !== audio) return
+          teacherAudio = null
+          speakWithDevice(text, settings)
+        }
+        audio.addEventListener('error', fallback, { once: true })
+        void audio.play().catch(fallback)
         return true
       } catch {
         return speakWithDevice(text, settings)

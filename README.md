@@ -29,4 +29,4 @@ npm run test
 
 图片生成提示词记录在 `docs/image-prompts.md`，PNG 原稿位于 `output/imagegen/originals`，网页压缩素材位于 `public/assets/generated`。项目和构建产物均不包含 API 密钥。
 
-固定女老师音频由 macOS 系统 `Tingting（中文（中国大陆））` 声音在开发阶段离线生成，网页生产环境不调用 TTS 服务。音频素材位于 `public/audio/teacher`，首次联网后由 PWA 缓存，家长可在设置中切换为设备中文声音。
+固定女老师音频由 macOS 系统 `Tingting（中文（中国大陆））` 声音在开发阶段离线生成，网页生产环境不调用 TTS 服务。运行 `npm run audio:generate` 后，音频素材位于 `public/audio/teacher`，首次联网后由 PWA 缓存，家长可在设置中切换为设备中文声音。若当前系统无法导出 Tingting 音频，应用会自动使用设备中文女声，`npm run audio:check` 会阻止发布空或损坏的音频包。

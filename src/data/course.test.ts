@@ -25,15 +25,15 @@ describe('course data', () => {
     expect(safetySigns).toContain('出口')
   })
 
-  it('maps every fixed course phrase to teacher audio', () => {
-    for (const week of weeks) {
-      for (const character of week.characters) {
-        expect(teacherAudioMap[character.glyph]).toMatch(/\.mp3$/)
-        expect(teacherAudioMap[character.word]).toMatch(/\.mp3$/)
-        expect(teacherAudioMap[character.example]).toMatch(/\.mp3$/)
-        expect(teacherAudioMap[`请找到${character.glyph}`]).toMatch(/\.mp3$/)
-      }
-    }
-    for (const sign of safetySigns) expect(teacherAudioMap[sign]).toMatch(/\.mp3$/)
+  it('keeps teacher audio mappings in the bundled asset format', () => {
+    for (const path of Object.values(teacherAudioMap)) expect(path).toMatch(/^\.\/audio\/teacher\/[^/]+\.mp3$/u)
+    const required = weeks.flatMap((week) => week.characters.flatMap((character) => [
+      character.glyph,
+      character.word,
+      character.example,
+      `请找到${character.glyph}`,
+    ])).concat(safetySigns)
+    const mapIsComplete = required.every((text) => /\.mp3$/u.test(teacherAudioMap[text] ?? ''))
+    expect(Object.keys(teacherAudioMap).length === 0 || mapIsComplete).toBe(true)
   })
 })
