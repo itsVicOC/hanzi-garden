@@ -119,7 +119,15 @@ export function LearnPage() {
   const [step, setStep] = useState(0)
   const [wrong, setWrong] = useState('')
   const [found, setFound] = useState(false)
-  const [celebrating, setCelebrating] = useState(false)
+  const [celebratingLessonKey, setCelebratingLessonKey] = useState<string | null>(null)
+  const lessonKey = `${weekId}-${day}`
+  const celebrating = celebratingLessonKey === lessonKey
+
+  useEffect(() => {
+    setStep(0)
+    setWrong('')
+    setFound(false)
+  }, [lessonKey])
 
   if (!Number.isInteger(weekId) || !Number.isInteger(day) || weekId < 1 || weekId > 12 || day < 1 || day > 5) return <Navigate to="/" replace />
   if (!isWeekUnlocked(weekId)) return <Navigate to="/" replace />
@@ -143,7 +151,7 @@ export function LearnPage() {
 
   const complete = () => {
     dispatch({ type: 'complete-lesson', weekId, day })
-    setCelebrating(true)
+    setCelebratingLessonKey(lessonKey)
     speak('完成啦，真棒！', state.speechSettings)
   }
 

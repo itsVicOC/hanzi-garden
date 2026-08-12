@@ -176,7 +176,7 @@ export function useAppState() {
 }
 
 export function speak(text: string, settings: SpeechSettings) {
-  if (!settings.enabled || !('speechSynthesis' in window)) return false
+  if (!settings.enabled || typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   const voices = window.speechSynthesis.getVoices()
