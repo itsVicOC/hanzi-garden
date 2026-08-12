@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "audio:generate": "node scripts/generate-teacher-audio.mjs",
+    "audio:check": "node scripts/check-teacher-audio.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",

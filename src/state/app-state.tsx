@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components */
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { createCustomCharacter, lessonId, weeks, type CharacterItem } from '../data/course'
+import { teacherAudioMap } from '../data/teacher-audio'
 import { isSingleHan, uniqueHanCharacters } from '../lib/utils'
 
 export interface Profile {
@@ -12,6 +13,7 @@ export interface SpeechSettings {
   enabled: boolean
   rate: number
   voiceName: string
+  source: 'teacher' | 'device'
 }
 
 export interface AppState {
@@ -33,7 +35,7 @@ export const initialState: AppState = {
   unlockedStickerIds: [],
   customWeekCharacters: {},
   lastRoute: '#/',
-  speechSettings: { enabled: true, rate: 0.82, voiceName: '' },
+  speechSettings: { enabled: true, rate: 0.82, voiceName: '', source: 'teacher' },
 }
 
 type Action =
@@ -115,6 +117,7 @@ export function loadState(): AppState {
         enabled: typeof parsed.speechSettings?.enabled === 'boolean' ? parsed.speechSettings.enabled : initialState.speechSettings.enabled,
         rate,
         voiceName: typeof parsed.speechSettings?.voiceName === 'string' ? parsed.speechSettings.voiceName : initialState.speechSettings.voiceName,
+        source: parsed.speechSettings?.source === 'device' ? 'device' : initialState.speechSettings.source,
       },
     }
   } catch {
@@ -175,8 +178,10 @@ export function useAppState() {
   return context
 }
 
-export function speak(text: string, settings: SpeechSettings) {
-  if (!settings.enabled || typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false
+let teacherAudio: HTMLAudioElement | null = null
+
+function speakWithDevice(text: string, settings: SpeechSettings) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   const voices = window.speechSynthesis.getVoices()
@@ -187,6 +192,26 @@ export function speak(text: string, settings: SpeechSettings) {
   utterance.rate = settings.rate
   window.speechSynthesis.speak(utterance)
   return true
+}
+
+export function speak(text: string, settings: SpeechSettings) {
+  if (!settings.enabled || typeof window === 'undefined') return false
+  if (settings.source === 'teacher' && typeof Audio !== 'undefined') {
+    const audioPath = teacherAudioMap[text]
+    if (audioPath) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+      teacherAudio?.pause()
+      try {
+        teacherAudio = new Audio(audioPath)
+        teacherAudio.playbackRate = settings.rate
+        void teacherAudio.play().catch(() => speakWithDevice(text, settings))
+        return true
+      } catch {
+        return speakWithDevice(text, settings)
+      }
+    }
+  }
+  return speakWithDevice(text, settings)
 }
 
 export { STORAGE_KEY }

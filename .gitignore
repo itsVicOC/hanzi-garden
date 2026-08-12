@@ -11,6 +11,7 @@ node_modules
 dist
 tmp
 dist-ssr
+.teacher-audio-tmp
 
 # Unused Vite starter backups kept locally for recovery
 src/App 2.tsx

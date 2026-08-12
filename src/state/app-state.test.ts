@@ -18,9 +18,9 @@ describe('app state', () => {
 
   it('stores custom characters and speech settings', () => {
     const custom = appReducer(initialState, { type: 'set-week-characters', weekId: 1, characters: ['春', '夏', '秋', '冬', '年'] })
-    const speech = appReducer(custom, { type: 'set-speech', settings: { rate: 0.7, enabled: false } })
+    const speech = appReducer(custom, { type: 'set-speech', settings: { rate: 0.7, enabled: false, source: 'device' } })
     expect(speech.customWeekCharacters[1]).toEqual(['春', '夏', '秋', '冬', '年'])
-    expect(speech.speechSettings).toMatchObject({ rate: 0.7, enabled: false })
+    expect(speech.speechSettings).toMatchObject({ rate: 0.7, enabled: false, source: 'device' })
   })
 
   it('recovers from malformed persisted values', () => {

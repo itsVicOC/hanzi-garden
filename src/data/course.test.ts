@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { lessonId, safetySigns, weeks } from './course'
+import { teacherAudioMap } from './teacher-audio'
 
 describe('course data', () => {
   it('contains twelve weeks and sixty unique default lessons', () => {
@@ -22,5 +23,17 @@ describe('course data', () => {
     }
     expect(safetySigns).toContain('危险')
     expect(safetySigns).toContain('出口')
+  })
+
+  it('maps every fixed course phrase to teacher audio', () => {
+    for (const week of weeks) {
+      for (const character of week.characters) {
+        expect(teacherAudioMap[character.glyph]).toMatch(/\.mp3$/)
+        expect(teacherAudioMap[character.word]).toMatch(/\.mp3$/)
+        expect(teacherAudioMap[character.example]).toMatch(/\.mp3$/)
+        expect(teacherAudioMap[`请找到${character.glyph}`]).toMatch(/\.mp3$/)
+      }
+    }
+    for (const sign of safetySigns) expect(teacherAudioMap[sign]).toMatch(/\.mp3$/)
   })
 })
